@@ -55,7 +55,8 @@ class MainActivity : AppCompatActivity() {
         })
 
         val contentFrame = FrameLayout(this).apply { layoutParams = LinearLayout.LayoutParams(-1, 0, 1f) }
-        tunerContainer =         val eqCard = LinearLayout(this).apply {
+        tunerContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 8, 44, 16) }
+        val eqCard = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             background = glassBg(42f)
             setPadding(24, 36, 24, 36)
