@@ -53,15 +53,21 @@ class MainActivity : AppCompatActivity() {
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             setPadding(56, 68, 56, 20)
         })
+        val contentFrame = FrameLayout(this)
+        val frameParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        contentFrame.layoutParams = frameParams
 
-        val contentFrame = FrameLayout(this).apply { layoutParams = LinearLayout.LayoutParams(-1, 0, 1f) }
-        tunerContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 8, 44, 16) }
-        val eqCard = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            background = glassBg(42f)
-            setPadding(24, 36, 24, 36)
-            layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { bottomMargin = 24 }
-        }
+        tunerContainer = LinearLayout(this)
+        tunerContainer.orientation = LinearLayout.VERTICAL
+        tunerContainer.setPadding(44, 8, 44, 16)
+
+        val eqCard = LinearLayout(this)
+        eqCard.orientation = LinearLayout.HORIZONTAL
+        eqCard.background = glassBg(42f)
+        eqCard.setPadding(24, 36, 24, 36)
+        val eqParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        eqParams.bottomMargin = 24
+        eqCard.layoutParams = eqParams
 
         eqFreq = SegmentBarView(this, "ЧАСТОТА", "1200 Гц", 0.22f) { v ->
             centerFreq = 200.0 + v * 4800.0; "${centerFreq.toInt()} Гц"
@@ -73,16 +79,16 @@ class MainActivity : AppCompatActivity() {
             gain = 1.0 + v * 9.0; String.format("%.1fx", gain)
         }
 
-        eqCard.addView(eqFreq, LinearLayout.LayoutParams(0, -1, 1f))
-        eqCard.addView(eqQ, LinearLayout.LayoutParams(0, -1, 1f))
-        eqCard.addView(eqGain, LinearLayout.LayoutParams(0, -1, 1f))
+        eqCard.addView(eqFreq, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+        eqCard.addView(eqQ, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+        eqCard.addView(eqGain, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
         tunerContainer.addView(eqCard)
 
         powerBtn = TextView(this).apply {
             text = "Включить эфир"; textSize = 17f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD); setPadding(0, 40, 0, 40)
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD); setPadding(0, 38, 0, 38)
             background = GradientDrawable().apply { setColor(Color.parseColor("#FF2A44")); cornerRadius = 38f }
-            layoutParams = LinearLayout.LayoutParams(-1, -2)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             setOnClickListener {
                 vibrate(true)
                 if (!isRunning) { if (checkPerm()) { startAudio(); text = "Остановить эфир"; background = glassBg(38f) } }
@@ -91,7 +97,6 @@ class MainActivity : AppCompatActivity() {
         }
         tunerContainer.addView(powerBtn)
         contentFrame.addView(tunerContainer)
-
         presetsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 8, 44, 16); visibility = View.GONE }
         val presets = listOf(
             Triple("Голос в толпе", "Чёткая речь • 1450 Гц", floatArrayOf(0.26f, 0.25f, 0.30f)),
@@ -101,14 +106,13 @@ class MainActivity : AppCompatActivity() {
         )
         for (p in presets) {
             val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; background = glassBg(36f); setPadding(44, 34, 44, 34)
-                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 22 }
+                orientation = LinearLayout.VERTICAL; background = glassBg(36f); setPadding(44, 32, 44, 32)
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 20 }
             }
             card.addView(TextView(this).apply { text = p.first; textSize = 17f; setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-medium", Typeface.BOLD) })
             card.addView(TextView(this).apply { text = p.second; textSize = 13f; setTextColor(Color.parseColor("#FFB3BD")); setPadding(0, 6, 0, 0) })
             card.setOnClickListener {
-                vibrate(true)
-                eqFreq.setVal(p.third[0]); eqQ.setVal(p.third[1]); eqGain.setVal(p.third[2])
+                vibrate(true); eqFreq.setVal(p.third[0]); eqQ.setVal(p.third[1]); eqGain.setVal(p.third[2])
                 switchTab(true); Toast.makeText(this, "Пресет «${p.first}»", Toast.LENGTH_SHORT).show()
             }
             presetsContainer.addView(card)
@@ -116,8 +120,6 @@ class MainActivity : AppCompatActivity() {
         contentFrame.addView(presetsContainer)
         mainCol.addView(contentFrame)
 
-LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 8, 44, 16) }
-        // Плавающий iOS Segmented Control снизу
         val navWrapper = FrameLayout(this).apply { setPadding(64, 12, 64, 42) }
         val pillContainer = FrameLayout(this).apply {
             background = GradientDrawable().apply {
@@ -129,7 +131,7 @@ LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 8
 
         pillSlider = View(this).apply {
             background = GradientDrawable().apply { setColor(Color.parseColor("#FF2A44")); cornerRadius = 90f }
-            layoutParams = FrameLayout.LayoutParams(0, -1)
+            layoutParams = FrameLayout.LayoutParams(0, 96)
         }
         pillContainer.addView(pillSlider)
 
@@ -137,23 +139,24 @@ LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 8
         tabTuner = TextView(this).apply {
             text = "Тюнер"; textSize = 15f; gravity = Gravity.CENTER; setTextColor(Color.WHITE)
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD); setPadding(0, 26, 0, 26)
-            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             setOnClickListener { if (tunerContainer.visibility != View.VISIBLE) { vibrate(false); switchTab(true) } }
         }
         tabPresets = TextView(this).apply {
             text = "Пресеты"; textSize = 15f; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#AAFFFFFF"))
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD); setPadding(0, 26, 0, 26)
-            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             setOnClickListener { if (presetsContainer.visibility != View.VISIBLE) { vibrate(false); switchTab(false) } }
         }
         tabRow.addView(tabTuner); tabRow.addView(tabPresets)
         pillContainer.addView(tabRow)
-        navWrapper.addView(pillContainer, FrameLayout.LayoutParams(-1, -2))
+        navWrapper.addView(pillContainer, FrameLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         mainCol.addView(navWrapper)
         root.addView(mainCol)
         setContentView(root)
-
-        pillContainer.post { pillSlider.layoutParams = pillSlider.layoutParams.apply { width = pillContainer.width / 2 - 10 } }
+        pillContainer.post {
+            pillSlider.layoutParams = FrameLayout.LayoutParams(pillContainer.width / 2 - 10, tabRow.height)
+        }
         uiHandler.post(object : Runnable {
             override fun run() {
                 eqFreq.signalPulse = if (isRunning) currentLevel else 0f
@@ -174,15 +177,13 @@ LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 8
     }
 
     private fun glassBg(r: Float) = GradientDrawable().apply {
-        setColor(Color.parseColor("#7A120408")); cornerRadius = r
-        setStroke(2, Color.parseColor("#2BFF4D66"))
+        setColor(Color.parseColor("#7A120408")); cornerRadius = r; setStroke(2, Color.parseColor("#2BFF4D66"))
     }
 
     private fun vibrate(heavy: Boolean) {
         val v = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator else @Suppress("DEPRECATION") getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) v.vibrate(VibrationEffect.createOneShot(if (heavy) 24L else 8L, if (heavy) 180 else 65))
     }
-
 
     private fun checkPerm() = if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 1); false } else true
 
@@ -221,16 +222,14 @@ LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 8
         }
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val h = height.toFloat()
-            val cx = w * (0.5f + 0.35f * sin(phase))
-            val cy = h * (0.4f + 0.3f * cos(phase * 1.3f))
+            val cx = w * (0.5f + 0.35f * sin(phase)); val cy = h * (0.4f + 0.3f * cos(phase * 1.3f))
             p.shader = RadialGradient(cx, cy, max(w, h) * 0.95f, intArrayOf(Color.parseColor("#B8001F"), Color.parseColor("#3D000A"), Color.parseColor("#080002")), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
             c.drawRect(0f, 0f, w, h, p)
         }
     }
 
     inner class SegmentBarView(ctx: Context, private val title: String, initTxt: String, initVal: Float, private val onChg: (Float) -> String) : View(ctx) {
-        private var progress = initVal
-        private var valText = initTxt
+        private var progress = initVal; private var valText = initTxt
         var signalPulse = 0f; set(v) { field = v; invalidate() }
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val txtPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Typeface.create("sans-serif-medium", Typeface.BOLD) }
@@ -240,8 +239,7 @@ LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 8
         override fun onTouchEvent(e: MotionEvent): Boolean {
             if (e.action == MotionEvent.ACTION_DOWN || e.action == MotionEvent.ACTION_MOVE) {
                 parent.requestDisallowInterceptTouchEvent(true)
-                val topY = 70f; val botY = height - 90f
-                val norm = 1f - ((e.y - topY) / (botY - topY)).coerceIn(0f, 1f)
+                val norm = 1f - ((e.y - 70f) / (height - 160f)).coerceIn(0f, 1f)
                 setVal(norm)
                 val step = (norm * 18).toInt()
                 if (step != lastHaptic) { lastHaptic = step; vibrate(false) }
@@ -253,16 +251,11 @@ LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(44, 8
         override fun onDraw(c: Canvas) {
             val segments = 18; val cx = width / 2f; val barW = width * 0.56f
             val topY = 65f; val botY = height - 85f; val stepH = (botY - topY) / segments
-            txtPaint.textSize = 34f; txtPaint.color = Color.WHITE
-            c.drawText(valText, cx, 42f, txtPaint)
-            txtPaint.textSize = 26f; txtPaint.color = Color.parseColor("#CCFF99A8")
-            c.drawText(title, cx, height - 24f, txtPaint)
-
-            val activeCount = (progress * segments).roundToInt()
-            val pulseBoost = (signalPulse * 4).toInt()
+            txtPaint.textSize = 34f; txtPaint.color = Color.WHITE; c.drawText(valText, cx, 42f, txtPaint)
+            txtPaint.textSize = 26f; txtPaint.color = Color.parseColor("#CCFF99A8"); c.drawText(title, cx, height - 24f, txtPaint)
+            val activeCount = (progress * segments).roundToInt(); val pulseBoost = (signalPulse * 4).toInt()
             for (i in 0 until segments) {
-                val y = botY - (i + 1) * stepH + 6f
-                val h = stepH - 12f
+                val y = botY - (i + 1) * stepH + 6f; val h = stepH - 12f
                 paint.color = when {
                     i < activeCount -> if (i > segments - 5) Color.parseColor("#FFFFFF") else Color.parseColor("#FF2A44")
                     i < activeCount + pulseBoost -> Color.parseColor("#66FF2A44")
