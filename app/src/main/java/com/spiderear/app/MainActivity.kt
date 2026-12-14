@@ -229,10 +229,11 @@ class MainActivity : AppCompatActivity() {
         tabPresets.setTextColor(if (toTuner) Color.parseColor("#88FFFFFF") else Color.WHITE)
     }
 
-    private fun liquidGlassBg(r: Float, fill: Int, stroke: Int) = GradientDrawable(
+    private fun liquidGlassBg(r: Float, fill: Long, stroke: Long) = GradientDrawable(
         GradientDrawable.Orientation.TOP_BOTTOM,
-        intArrayOf((fill and 0x00FFFFFF) or 0x66000000, fill)
-    ).apply { cornerRadius = r; setStroke(2, stroke) }
+        intArrayOf(((fill and 0x00FFFFFFL) or 0x66000000L).toInt(), fill.toInt())
+    ).apply { cornerRadius = r; setStroke(2, stroke.toInt()) }
+
 
     private fun vibrate(heavy: Boolean) {
         val v = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator else @Suppress("DEPRECATION") getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
